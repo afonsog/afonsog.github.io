@@ -1,0 +1,285 @@
+
+<!doctype html>
+<html lang="pt">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Brum Brum - ZX Spectrum</title>
+
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+    <script src="./jsspeccy/jsspeccy.js"></script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #fff;
+            background-image: url("background.png");
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-attachment: fixed;
+
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+        }
+
+        /* Main page container */
+        .page {
+            width: 100%;
+            max-width: 960px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Headings */
+        h1, h2 {
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 20px;
+        }
+
+        h2 {
+            font-weight: normal;
+        }
+
+        /* Start button */
+        #startEmulator {
+            display: block;
+            margin: 25px auto;
+            padding: 12px 24px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        /* Emulator outer container */
+        #jsspeccy {
+            width: 100%;
+            min-width: 0;
+            margin: 25px auto;
+
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* JSSpeccy automatically generated container */
+        #jsspeccy > div {
+            flex: 0 1 auto;
+            min-width: 0;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Spectrum canvas - preserve sharp pixels */
+        #jsspeccy canvas {
+            display: block;
+            max-width: 100%;
+            height: auto !important;
+
+            image-rendering: pixelated;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-bottom: 10px;
+            font-size: 11px;
+        }
+
+        footer a {
+            color: gray;
+        }
+
+        /* Mobile adjustments */
+        @media (max-width: 480px) {
+
+            body {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            h2 {
+                font-size: 17px;
+            }
+
+        }
+
+        /* Very narrow screens */
+        @media (max-width: 340px) {
+
+            body {
+                padding-left: 0;
+                padding-right: 0;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <main class="page">
+
+        <h1>ZX Spectrum - Brum Brum</h1>
+
+        <button id="startEmulator">
+            Iniciar emulador
+        </button>
+
+        <div id="jsspeccy"></div>
+
+        <footer>
+
+            Este website é parte integrante do trabalho
+            <i>LOAD””: Técnicas de preservação digital de software para ZX Spectrum</i>,
+            realizado pelo aluno Afonso Gageiro no âmbito da UC Tecnologias de Comunicação,
+            do Mestrado de Ciências da Documentação e Informação da FLUL,
+            ano letivo 2026/27.
+
+            <br><br>
+
+            A utilização do jogo <i>Brum Brum</i> decorre num contexto meramente educativo,
+            como demonstração prática da metodologia de preservação de software proposta.
+            Não há qualquer intenção de infringir os direitos de autor da obra original,
+            pertencentes ao seu criador e à editora.
+
+            <br><br><br>
+
+            <a href="brumBrum.tzx">
+                Clique aqui para descarregar o ficheiro tzx
+            </a>
+
+            <br><br><br>
+
+            Brum Brum © 1984 Pedro Bandeira e Cunha / Astor Software
+
+            <br><br>
+
+            Emulador utilizado nesta página:
+            <a href="https://github.com/gasman/jsspeccy3">JSSpeccy 3</a>,
+            sob licença GPLv3, criado por
+            <a href="https://twitter.com/gasmanic/">Matt Westcott</a>.
+
+            <br><br>
+
+        </footer>
+
+    </main>
+
+
+    <script>
+
+        let emu = null;
+        let currentZoom = null;
+
+        const container = document.getElementById('jsspeccy');
+        const startButton = document.getElementById('startEmulator');
+
+
+        /* Determine the best zoom for available width */
+
+        function getResponsiveZoom() {
+
+            const width = container.clientWidth;
+
+            if (width >= 960) {
+                return 3;
+            }
+
+            if (width >= 640) {
+                return 2;
+            }
+
+            return 1;
+        }
+
+
+        /* Start emulator after user interaction */
+
+        startButton.addEventListener('click', function () {
+
+            if (emu) return;
+
+            currentZoom = getResponsiveZoom();
+
+            emu = JSSpeccy(container, {
+
+                uiEnabled: false,
+                machine: 48,
+                zoom: currentZoom,
+
+                sandbox: true,
+
+                openUrl: 'brumBrum.tzx',
+
+                autoStart: true,
+                autoLoadTapes: true,
+
+                tapeAutoLoadMode: 'usr0'
+
+            });
+
+            startButton.remove();
+
+        });
+
+
+        /* Update emulator zoom when container changes size */
+
+        function updateEmulatorZoom() {
+
+            if (!emu) return;
+
+            const newZoom = getResponsiveZoom();
+
+            if (newZoom !== currentZoom) {
+
+                currentZoom = newZoom;
+
+                emu.setZoom(currentZoom);
+
+            }
+
+        }
+
+
+        /* Observe actual container width */
+
+        if ('ResizeObserver' in window) {
+
+            const resizeObserver = new ResizeObserver(function () {
+
+                updateEmulatorZoom();
+
+            });
+
+            resizeObserver.observe(container);
+
+        } else {
+
+            window.addEventListener('resize', updateEmulatorZoom);
+
+        }
+
+    </script>
+
+</body>
+
+</html>
